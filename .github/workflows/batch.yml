@@ -1,0 +1,19 @@
+name: Daily Brief AI - Batch Send
+
+on:
+  schedule:
+    # 매시 정각 KST 실행 = UTC 전 시간 51분 (KST = UTC+9, cron은 UTC 기준)
+    # 예: KST 08:00 = UTC 07:51 에 실행 → batch 내부에서 KST 변환 후 비교
+    - cron: '51 * * * *'
+  workflow_dispatch: # 수동 실행 허용
+
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run batch send
+        run: |
+          curl -s -o /dev/null -w "%{http_code}" \
+            -X POST "${{ secrets.NEXT_PUBLIC_BASE_URL }}/api/batch" \
+            -H "Authorization: Bearer ${{ secrets.BATCH_SECRET }}" \
+            -H "Content-Type: application/json"
